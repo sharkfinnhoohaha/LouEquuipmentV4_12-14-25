@@ -1,0 +1,51 @@
+{% comment %} Inner pages overlay menu with customizable menu, red text {% endcomment %}
+<section class="le-menu-inner">
+  <style>
+    .menu-toggle-text{position:fixed;top:18px;left:20px;z-index:520;color:#e23b3b;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+    .menu-panel{position:fixed;inset:0;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);transform:translateX(-100%);transition:transform .32s ease;z-index:500}
+    .menu-panel.open{transform:translateX(0)}
+    .menu-wrap{width:min(380px,85vw);height:100%;padding:30px 24px}
+    .menu-title{margin:0 0 10px 0;font-size:20px;text-transform:uppercase;letter-spacing:.1em;color:#e23b3b}
+    .menu-wrap a{display:block;color:#e23b3b;text-transform:uppercase;letter-spacing:.08em;margin:8px 0}
+    .menu-sub{margin-left:12px}
+    @media(max-width:768px){.menu-toggle-text{display:none}}
+  </style>
+  <div class="menu-toggle-text" data-open-menu>Menu</div>
+  <aside class="menu-panel" role="dialog" aria-modal="true">
+    <div class="menu-wrap">
+      <div style="font-size:26px;cursor:pointer;margin-bottom:10px" data-close-menu>×</div>
+      <h3 class="menu-title">Shop</h3>
+      {% assign inner_menu_handle = section.settings.inner_menu | default: 'main-menu' %}
+      {% assign inner_menu = linklists[inner_menu_handle] %}
+      {% if inner_menu and inner_menu.links.size > 0 %}
+        {% for l1 in inner_menu.links %}
+          <a href="{{ l1.url }}">{{ l1.title }}</a>
+          {% if l1.links and l1.links.size > 0 %}
+            <div class="menu-sub">
+              {% for l2 in l1.links %}
+                <a href="{{ l2.url }}">{{ l2.title }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <p style="color:#e23b3b">Assign a menu in Customize.</p>
+      {% endif %}
+    </div>
+  </aside>
+  <script>
+    document.addEventListener('click', e=>{
+      if(e.target.matches('[data-open-menu]')) document.querySelector('.menu-panel')?.classList.add('open');
+      if(e.target.matches('[data-close-menu]')) document.querySelector('.menu-panel')?.classList.remove('open');
+    });
+  </script>
+</section>
+{% schema %}
+{
+  "name": "Inner Overlay Menu",
+  "settings": [
+    { "type": "link_list", "id": "inner_menu", "label": "Inner pages menu", "default": "main-menu" }
+  ],
+  "presets":[{"name":"Inner Overlay Menu"}]
+}
+{% endschema %}

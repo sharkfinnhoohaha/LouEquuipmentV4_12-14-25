@@ -1,0 +1,120 @@
+{% comment %}
+Lou Equipment — Product Inline Reveal (Full-width, United Editions style)
+Updated for Theme Check: uses {{ routes.cart_add_url }} instead of /cart/add.
+{% endcomment %}
+
+{% assign first_image = product.featured_image | default: product.images.first %}
+
+<div class="le-inline-panel" role="dialog" aria-label="{{ product.title }}">
+  <div class="inline-media">
+    {% if first_image %}
+      {{ first_image | image_url: width: 2200 | image_tag: alt: product.title, loading: 'eager' }}
+    {% endif %}
+  </div>
+
+  <div class="inline-body">
+    <div class="title-row">
+      <h3 class="inline-title">{{ product.title }}</h3>
+      <button class="close" type="button" data-close>Close</button>
+    </div>
+
+    <p class="inline-price">
+      {% if product.compare_at_price_max > product.price %}
+        <span class="was">{{ product.compare_at_price_max | money }}</span>
+        <span class="now">{{ product.price | money }}</span>
+      {% else %}
+        {{ product.price | money }}
+      {% endif %}
+    </p>
+
+    {% if product.description != blank %}
+      <div class="inline-desc">{{ product.description }}</div>
+    {% endif %}
+
+    {% if product.has_only_default_variant %}
+      <form method="post" action="{{ routes.cart_add_url }}" class="add-form">
+        <input type="hidden" name="id" value="{{ product.variants.first.id }}">
+        <button type="submit" class="add-btn">Add to cart</button>
+        <span data-added class="added-flag">Added</span>
+      </form>
+    {% else %}
+      <form method="post" action="{{ routes.cart_add_url }}" class="add-form">
+        {% for option in product.options_with_values %}
+          <label class="opt-label">{{ option.name }}</label>
+          <select name="options[{{ option.name | escape }}]" class="opt-select">
+            {% for value in option.values %}
+              <option value="{{ value | escape }}">{{ value }}</option>
+            {% endfor %}
+          </select>
+        {% endfor %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <button type="submit" class="add-btn">Add to cart</button>
+        <span data-added class="added-flag">Added</span>
+      </form>
+    {% endif %}
+  </div>
+
+  <style>
+    .le-inline-panel {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 60px;
+      background: #fff;
+      width: 100%;
+      overflow: hidden;
+      align-items: start;
+    }
+    .inline-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .inline-body {
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: #000;
+    }
+    .title-row { display:flex;justify-content:space-between;align-items:center; }
+    .inline-title { font-size: clamp(20px,2vw,28px); font-weight:600; margin:0; }
+    .close { border:none;background:transparent;color:#000;cursor:pointer;font-size:13px;opacity:.7; }
+    .inline-price { font-size:16px;margin:0; }
+    .inline-price .was { opacity:.55;text-decoration:line-through;margin-right:6px; }
+    .inline-desc { font-size:14px;line-height:1.5;opacity:.9;white-space:pre-line; }
+    .add-form { display:flex;flex-direction:column;gap:10px; }
+    .add-btn {
+      background:#fff;color:#000;border:1px solid #000;
+      padding:8px 14px;font-size:13px;cursor:pointer;
+      transition:background .25s ease,color .25s ease;
+    }
+    .add-btn:hover { background:#000;color:#fff; }
+    .added-flag { display:none;font-size:13px;color:#000;opacity:.7; }
+    .opt-label { font-size:12px;opacity:.8;margin-top:8px; }
+    .opt-select { padding:6px 8px;border:1px solid #000;font-size:13px;background:#fff;color:#000; }
+    @media(max-width:900px){.le-inline-panel{grid-template-columns:1fr;gap:30px;}.inline-body{padding:20px;}.inline-media img{object-fit:cover;}}
+  </style>
+
+  <script>
+    (function(s){
+      const form = s.currentScript.closest('.le-inline-panel').querySelector('form');
+      if(form){
+        form.addEventListener('submit', async e=>{
+          e.preventDefault();
+          const fd = new FormData(form);
+          const add = await fetch('{{ routes.cart_add_url }}.js', {
+            method:'POST',
+            body:fd,
+            headers:{'Accept':'application/json'}
+          });
+          if(add.ok){
+            const added = form.querySelector('[data-added]');
+            if(added){ added.style.display='inline'; }
+            document.dispatchEvent(new CustomEvent('le:cart-added'));
+          }
+        });
+      }
+    })(document.currentScript);
+  </script>
+</div>

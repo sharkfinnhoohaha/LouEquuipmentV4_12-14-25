@@ -1,0 +1,12 @@
+<section class="connect-about" id="{{ section.settings.anchor_id | default: 'about' }}" data-connect="about">
+  <style>
+    .connect-page .connect-about-wrap { max-width: 1100px; margin: 0 auto; padding: 64px 18px; }
+    .connect-page .connect-about h2 { color:#fff; text-transform: uppercase; letter-spacing:.12em; font-size: clamp(18px,2.2vw,28px); margin: 0 0 14px; }
+    .connect-page .connect-about .lead { color:#fff; opacity:.9; font-size: clamp(14px,1.2vw,18px); line-height: 1.7; }
+  </style>
+  <div class="connect-about-wrap">
+    {% if section.settings.title != blank %}<h2>{{ section.settings.title }}</h2>{% endif %}
+    {% if section.settings.text != blank %}<div class="lead">{{ section.settings.text }}</div>{% endif %}
+  </div>
+  {% schema %}{"name":"Connect About","settings":[{"type":"text","id":"anchor_id","label":"Anchor ID","default":"about"},{"type":"text","id":"title","label":"Title","default":"About the Brand"},{"type":"richtext","id":"text","label":"Text","default":"<p>Write about the brand...</p>"}],"presets":[{"name":"Connect About"}]}{% endschema %}
+</section>

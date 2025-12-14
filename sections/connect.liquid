@@ -1,0 +1,167 @@
+{% comment %}
+LOU — Connect page section
+Matches prototype: red background, vertical bars, image card, uppercase copy,
+mobile bottom nav identical to landing. Image is selectable in the editor.
+UPDATED: with schema settings for page background (image or color).
+{% endcomment %}
+
+<link rel="stylesheet" href="{{ 'style.css' | asset_url }}">
+
+<style>
+:root {
+  --brand-red:#F05153;
+  --nav-blue:#1A244D;
+  --nav-text:#E7ECF6;
+  --nav-text-accent:#8EA6DA;
+  --black:#000;
+}
+
+/* Page shell */
+body, html { margin:0; padding:0; }
+.connect-wrap {
+  min-height: 100vh;
+  /* background: var(--brand-red); <-- This is now controlled by the inline style from schema */
+  background-size: cover;
+  background-position: center;
+}
+.connect-inner { max-width: 960px; margin: 0 auto; padding: 24px 16px 96px; }
+
+/* Header (Lou EQPT) */
+.connect-header { display:flex; align-items:baseline; gap:8px; color:#111; text-decoration:none; }
+.connect-header .lou { font-weight:800; font-size:34px; font-family: serif; }
+.connect-header .eqpt { font-weight:800; font-size:30px; letter-spacing:.14em; }
+
+/* Body grid */
+.connect-body { margin-top:16px; display:grid; grid-template-columns: 1fr 1.35fr; gap:18px; align-items:start; }
+.vert-bars { display:grid; gap:18px; padding-top:22px; }
+.vert-bars .bar { width:54px; height:18px; background:#111; }
+
+/* Image card + caption */
+.connect-card {
+  background:#f0e6d5;
+  aspect-ratio:3/4; width:100%;
+  border:10px solid rgba(0,0,0,.15);
+  background-size:cover; background-position:center;
+}
+.connect-copy {
+  margin-top:10px; text-align:center; color:#111;
+  font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+}
+
+/* Mobile */
+@media (max-width: 768px){
+  .connect-body { grid-template-columns: 1fr; }
+}
+
+/* Mobile bottom nav (dark), same behavior as landing */
+.bottom-nav-landing {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 220;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; background: #111; color: #fff;
+  border-top: 1px solid rgba(0,0,0,.25);
+}
+.bottom-nav-landing .links { display:flex; gap:20px; align-items:center; }
+.bottom-nav-landing a { color:#fff; text-decoration:none; font-size:14px; letter-spacing:.08em; }
+.bottom-nav-landing a.active { color:#fff; opacity:.7; }
+.bottom-nav-landing .cart { margin-left:auto; }
+@media (min-width: 769px){ .bottom-nav-landing { display:none; } }
+
+/* Hide Dawn chrome if this is used as a full-bleed page */
+header.header,
+.shopify-section-header,
+.shopify-section-footer,
+footer.footer,
+.shopify-section-group-header-group,
+.shopify-section-group-footer-group {
+  display:none !important;
+}
+</style>
+
+{% comment %}
+  This inline style tag now controls the background.
+  It checks if a background image is set, otherwise it uses the background color.
+{% endcomment %}
+<div class="connect-wrap" style="
+  {% if section.settings.background_image != blank %}
+    background-image: url('{{ section.settings.background_image | image_url }}');
+  {% else %}
+    background-color: {{ section.settings.background_color }};
+  {% endif %}
+">
+  <div class="connect-inner">
+    <a class="connect-header" href="{{ routes.root_url }}" aria-label="Lou Equipment home">
+      <div class="lou">Lou</div>
+      <div class="eqpt">EQPT</div>
+    </a>
+
+    <div class="connect-body">
+      <div class="vert-bars">
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+        <div class="bar"></div>
+      </div>
+
+      <div>
+        {% if section.settings.connect_image != blank %}
+          <div class="connect-card" style="background-image:url('{{ section.settings.connect_image | image_url }}');"></div>
+        {% else %}
+          <div class="connect-card" style="background-image:url('{{ 'connect-photo.jpg' | file_url }}');"></div>
+        {% endif %}
+        <div class="connect-copy">
+          {{ section.settings.copy | escape }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav-landing" aria-label="Mobile navigation">
+  <div class="links">
+    <a href="{{ routes.root_url }}">Home</a>
+    <a href="{{ routes.collections_url }}">Shop</a>
+    <a class="active" href="#">Connect</a>
+  </div>
+  <div class="cart">🛒</div>
+</nav>
+
+{% schema %}
+{
+  "name": "Connect",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Page Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Background Image",
+      "info": "If set, this will override the background color."
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#F05153"
+    },
+    {
+      "type": "header",
+      "content": "Page Content"
+    },
+    {
+      "type": "image_picker",
+      "id": "connect_image",
+      "label": "Connect image (3:4)",
+      "info": "If empty, the theme will try 'connect-photo.jpg' from Files."
+    },
+    {
+      "type": "text",
+      "id": "copy",
+      "label": "Caption",
+      "default": "LOU EQUIPMENT WAS FOUNDED BY PEDRAM REZAEE IN 2023"
+    }
+  ],
+  "presets": [{ "name": "Connect" }]
+}
+{% endschema %}

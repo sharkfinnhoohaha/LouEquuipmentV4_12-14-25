@@ -1,0 +1,18 @@
+{% comment %}
+  This section has been intentionally blanked out.
+  It was overriding the main sticky header.
+  Removing its <style> block fixes the sticky header.
+{% endcomment %}
+
+<section class="shopall-header"></section>
+
+{% schema %}
+{
+  "name": "ShopAll Header",
+  "settings": [
+    { "type": "image_picker", "id": "header_logo", "label": "Header image (full width)" },
+    { "type": "text", "id": "subheading", "label": "Subheading (optional)", "default": "Our Collections" }
+  ],
+  "presets": [{ "name": "ShopAll Header" }]
+}
+{% endschema %}

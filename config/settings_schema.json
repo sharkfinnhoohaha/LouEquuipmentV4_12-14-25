@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Theme settings",
+    "settings": [
+      { "type": "header", "content": "Static import theme" }
+    ]
+  }
+]

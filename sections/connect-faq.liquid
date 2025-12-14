@@ -1,0 +1,28 @@
+<section class="connect-faq" id="{{ section.settings.anchor_id | default: 'faq' }}" data-connect="faq">
+  <style>
+    .connect-page .connect-faq-wrap { max-width: 900px; margin: 0 auto; padding: 60px 18px; }
+    .connect-page .connect-faq h3 { color:#fff; text-transform: uppercase; letter-spacing:.1em; margin: 0 0 16px; }
+    .connect-page .faq-item { border-top: 1px solid rgba(255,255,255,0.12); }
+    .connect-page .faq-q { display:flex; justify-content:space-between; align-items:center; padding: 14px 4px; color:#fff; cursor:pointer; }
+    .connect-page .faq-a { color:#fff; opacity:.85; padding: 0 4px 14px; display:none; }
+    .connect-page .faq-item.open .faq-a { display:block; }
+  </style>
+  <div class="connect-faq-wrap">
+    {% if section.settings.title != blank %}<h3>{{ section.settings.title }}</h3>{% endif %}
+    <div class="faq-list">
+      {% for block in section.blocks %}
+        <div class="faq-item" {{ block.shopify_attributes }}>
+          <div class="faq-q"><span>{{ block.settings.q }}</span><span aria-hidden="true">＋</span></div>
+          <div class="faq-a">{{ block.settings.a }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <script>
+    (function(){
+      const root = document.currentScript.closest('[data-connect="faq"]');
+      root.querySelectorAll('.faq-q').forEach(q => q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open')));
+    })();
+  </script>
+  {% schema %}{"name":"Connect FAQ","settings":[{"type":"text","id":"anchor_id","label":"Anchor ID","default":"faq"},{"type":"text","id":"title","label":"Heading","default":"FAQ"}],"blocks":[{"type":"item","name":"FAQ Item","settings":[{"type":"text","id":"q","label":"Question","default":"Question?"},{"type":"richtext","id":"a","label":"Answer","default":"<p>Answer...</p>"}]}],"max_blocks":16,"presets":[{"name":"Connect FAQ"}]}{% endschema %}
+</section>

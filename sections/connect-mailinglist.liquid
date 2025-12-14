@@ -1,0 +1,22 @@
+<section class="connect-mail" id="{{ section.settings.anchor_id | default: 'join' }}" data-connect="mail">
+  <style>
+    .connect-page .connect-mail-wrap { max-width: 800px; margin: 0 auto; padding: 48px 18px; text-align: center; }
+    .connect-page .connect-mail h3 { color:#fff; text-transform: uppercase; letter-spacing:.1em; margin-bottom: 12px; }
+    .connect-page .connect-mail p { color:#fff; opacity:.8; margin-bottom: 18px; }
+    .connect-page .connect-mail form { display:flex; gap:10px; justify-content:center; }
+    .connect-page .connect-mail input[type='email'] { padding: 12px 14px; width: min(420px, 70vw); border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: #111; color:#fff; }
+    .connect-page .connect-mail button { padding: 12px 16px; text-transform: uppercase; letter-spacing:.08em; border-radius: 4px; background:#fff; color:#000; border: none; cursor: pointer; }
+    .connect-page .connect-mail button:hover { filter: brightness(0.9); }
+  </style>
+  <div class="connect-mail-wrap">
+    {% if section.settings.title != blank %}<h3>{{ section.settings.title }}</h3>{% endif %}
+    {% if section.settings.subtext != blank %}<p>{{ section.settings.subtext }}</p>{% endif %}
+    {% form 'customer' %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <label for="NewsletterEmail" class="visually-hidden">Email</label>
+      <input id="NewsletterEmail" type="email" name="contact[email]" required placeholder="Email address">
+      <button type="submit">{{ section.settings.button_text | default: 'Join' }}</button>
+    {% endform %}
+  </div>
+  {% schema %}{"name":"Connect Mailing List","settings":[{"type":"text","id":"anchor_id","label":"Anchor ID","default":"join"},{"type":"text","id":"title","label":"Heading","default":"Join the List"},{"type":"text","id":"subtext","label":"Subtext","default":"Get updates, drops, and more."},{"type":"text","id":"button_text","label":"Button Text","default":"Join"}],"presets":[{"name":"Connect Mailing List"}]}{% endschema %}
+</section>

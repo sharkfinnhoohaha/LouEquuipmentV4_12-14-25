@@ -1,0 +1,380 @@
+{% comment %} Global header with desktop Shop/Connect/Cart and always-visible centered logo. {% endcomment %}
+
+{%- liquid
+  assign panel_bg = section.settings.panel_bg_color
+  assign panel_opacity = section.settings.panel_bg_opacity
+  assign panel_bg_with_opacity = panel_bg | color_modify: 'alpha', panel_opacity
+  assign panel_blur = section.settings.panel_blur_amount
+-%}
+
+<section class="le-global-header">
+
+  <style>
+  /* === SCHEMA SETTINGS ARE NOW CSS VARIABLES === */
+  :root {
+    --panel-bg-color: {{ panel_bg_with_opacity }};
+    --panel-blur-amount: {{ panel_blur }}px;
+    --menu-font-family: ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    
+    /* Added link colors/fonts to variables */
+    --panel-link-color: {{ section.settings.panel_link_color }};
+    --panel-link-font-size: {{ section.settings.panel_link_font_size }}px;
+  }
+
+  /* === HIDES DEFAULT THEME CART === */
+  [data-cart-toggle], .cart-icon-bubble, .cart-drawer-toggle {
+    display: none !important;
+  }
+  
+  /* --- GLOBAL HEADER (scoped and locked) --- */
+  .le-global-header .le-topbar {
+    position: fixed !important; 
+    top: 0; left: 0; right: 0;
+    
+    background: var(--panel-bg-color) !important;
+    -webkit-backdrop-filter: blur(var(--panel-blur-amount)) !important;
+    backdrop-filter: blur(var(--panel-blur-amount)) !important;
+    
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    
+    height: 65px;
+    z-index: 1900; 
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .le-global-header .le-topbar .inner {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    height: 100%;
+  }
+
+  /* === LOGO SIZE HARD-CODED (50% SMALLER) === */
+  .le-global-header .le-brand {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    height: 19px; /* Hardcoded fix: 17px + 2 */
+    display: flex; align-items: center; z-index: 1901;
+  }
+  .le-global-header .le-brand img { 
+    height: 17px; /* Hardcoded fix: 34px * 0.5 */
+    width: auto; 
+  }
+  /* === END FIX === */
+
+  .le-global-header .le-left, 
+  .le-global-header .le-right {
+    position: absolute; top: 50%;
+    transform: translateY(-50%);
+    display: flex; align-items: center; gap: 26px;
+  }
+  .le-global-header .le-left { left: 24px; }
+  .le-global-header .le-right { right: 16px; }
+
+  .le-global-header .le-link {
+    color: {{ section.settings.link_color }};
+    font-size: {{ section.settings.link_font_size }}px;
+    font-family: var(--menu-font-family);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .3s ease, transform .25s ease;
+  }
+  .le-global-header .le-left .le-link:hover { opacity: 1; transform: translateX(6px); }
+  .le-global-header .le-right .le-link:hover { opacity: 1; transform: translateX(-6px); }
+
+  /* --- PANELS & FLYOUTS (below header) --- */
+  .le-global-header .panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    display: none;
+    z-index: 1879;
+  }
+  .le-global-header .panel-overlay.on { display: block; }
+
+  .le-global-header .panel,
+  .le-global-header .le-cart-drawer {
+    position: fixed;
+    
+    background: var(--panel-bg-color);
+    backdrop-filter: blur(var(--panel-blur-amount));
+    -webkit-backdrop-filter: blur(var(--panel-blur-amount));
+
+    color: #fff;
+    z-index: 1895;                  
+    top: 81px;                      
+    height: calc(100vh - 81px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: transform 0.45s cubic-bezier(0.25,0.8,0.25,1), opacity 0.4s ease;
+    isolation: isolate;
+  }
+  .le-global-header .panel.open,
+  .le-global-header .le-cart-drawer.open { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+
+  /* Shop panel (left) */
+  .le-global-header .panel {
+    left: 0;
+    width: 320px;
+    transform: translateX(-100%) translateY(-12px);
+  }
+
+  /* Cart drawer (right) */
+  .le-global-header .le-cart-drawer {
+    right: 0;
+    width: 320px;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    padding: 40px;
+    transform: translateX(100%) translateY(-12px);
+  }
+
+  /* Panel link styles and alignment */
+  .le-global-header .panel .wrap {
+    padding: 2px 40px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .le-global-header .panel.panel-left .wrap {
+    padding-left: 48px !important;
+  }
+  .le-global-header .panel a {
+    display: block; width: 100%; text-align: left;
+    /* Using CSS Variables now */
+    color: var(--panel-link-color);
+    font-size: var(--panel-link-font-size);
+    font-family: var(--menu-font-family);
+    
+    text-transform: uppercase; letter-spacing: .1em;
+    font-weight: 600;
+    margin: 12px 0; line-height: 1.2;
+    opacity: 0.95;
+    transform: translateX(0);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .le-global-header .panel a:hover { opacity: 1; transform: translateX(6px); }
+
+  /* === HERO TEXT REMOVED FROM HEADER FILE === */
+  .le-global-header .le-hero-headline {
+    display: none; 
+  }
+
+  @media(max-width:768px) {
+    /* === HIDES ALL MOBILE MENU ELEMENTS === */
+    .le-global-header .le-topbar {
+      display: none !important; /* Hides top bar */
+    }
+    .le-global-header .panel,
+    .le-global-header .le-cart-drawer {
+      display: none !important; /* Hides slide-out panels */
+    }
+    /* === END FIX === */
+
+    .le-global-header .le-left, 
+    .le-global-header .le-right { display: none; }
+    
+    .le-global-header .le-brand img { height: 22px; }
+  }
+  </style>
+
+  <div class="le-topbar">
+    <div class="inner">
+      <div class="le-left">
+        <span class="le-link" data-toggle="shop">Shop</span>
+      </div>
+      {% if section.settings.logo != blank %}
+        <a class="le-brand" href="{{ routes.root_url }}">
+          {{ section.settings.logo | image_url: width: 400 | image_tag: alt: 'LouEQPT', loading: 'lazy' }}
+        </a>
+      {% endif %}
+      <div class="le-right">
+        <span class="le-link" data-toggle-connect>Connect</span>
+        <span class="le-link" data-open-cart>Cart</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-overlay" data-panel-overlay></div>
+
+  <aside class="panel panel-left" id="panel-shop" aria-modal="true">
+    <div class="wrap">
+      {% assign shop_menu_handle = section.settings.shop_menu | default: 'main-menu' %}
+      {% assign shop_menu = linklists[shop_menu_handle] %}
+      {% if shop_menu and shop_menu.links.size > 0 %}
+        {% for l1 in shop_menu.links %}
+          <a href="{{ l1.url }}">{{ l1.title }}</a>
+        {% endfor %}
+      {% else %}
+        <p>No menu assigned.</p>
+      {% endif %}
+    </div>
+  </aside>
+
+  <aside class="le-cart-drawer" aria-modal="true">
+    <h2 style="color: white; font-weight: 600; text-transform: uppercase;">Cart</h2>
+    <p style="color: white; opacity: 0.7;">Your cart is empty.</p>
+  </aside>
+  <script>
+    (function(){
+      const panel = document.getElementById('panel-shop');
+      const cartDrawer = document.querySelector('.le-cart-drawer'); 
+      const overlay = document.querySelector('[data-panel-overlay]');
+      
+      function toggleShop(){
+        const isOpen = panel.classList.toggle('open');
+        overlay.classList.toggle('on', isOpen);
+      }
+
+      function toggleCart(){
+        if (cartDrawer) {
+          const isOpen = cartDrawer.classList.toggle('open');
+          document.documentElement.classList.toggle('no-scroll', isOpen);
+        }
+      }
+
+      function toggleConnect(){
+        const connectFlyout = document.querySelector('.le-connect-flyout'); 
+        if (connectFlyout) {
+          const isOpen = connectFlyout.classList.toggle('open');
+          overlay.classList.toggle('on', isOpen); 
+        }
+      }
+
+      document.addEventListener('click', e=>{
+        const connectFlyout = document.querySelector('.le-connect-flyout'); 
+        
+        if(e.target.matches('[data-toggle="shop"]')){ toggleShop(); }
+        
+        if(e.target.matches('[data-panel-overlay]')){
+          panel.classList.remove('open');
+          if (cartDrawer) { cartDrawer.classList.remove('open'); }
+          if (connectFlyout) { connectFlyout.classList.remove('open'); }
+          overlay.classList.remove('on');
+          document.documentElement.classList.remove('no-scroll');
+        }
+        
+        if(e.target.matches('[data-open-cart]')){
+          toggleCart();
+        }
+        
+        if(e.target.matches('[data-toggle-connect]')){
+          toggleConnect(); 
+        }
+      });
+
+      document.addEventListener('keydown', e=>{
+        const connectFlyout = document.querySelector('.le-connect-flyout'); 
+        if(e.key==='Escape'){
+          panel.classList.remove('open');
+          overlay.classList.remove('on');
+          if (connectFlyout) { connectFlyout.classList.remove('open'); }
+          if (cartDrawer) { cartDrawer.classList.remove('open'); }
+          document.documentElement.classList.remove('no-scroll');
+        }
+      });
+    })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Global Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Center logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo Height (Desktop)",
+      "info": "Logo height is currently hard-coded to 17px for a temporary fix.",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Shop menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "header",
+      "content": "Header Links"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link Color",
+      "default": "#e23b3b"
+    },
+    {
+      "type": "range",
+      "id": "link_font_size",
+      "label": "Link Font Size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    },
+    {
+      "type": "header",
+      "content": "Menus (Shop, Cart, Connect)"
+    },
+    {
+      "type": "color",
+      "id": "panel_bg_color",
+      "label": "Panel Background Color",
+      "default": "#141414"
+    },
+    {
+      "type": "range",
+      "id": "panel_bg_opacity",
+      "label": "Panel Background Opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "default": 0.1
+    },
+    {
+      "type": "range",
+      "id": "panel_blur_amount",
+      "label": "Panel Blur (Clarity/Distortion)",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "panel_link_color",
+      "label": "Panel Link Color",
+      "default": "#e23b3b"
+    },
+    {
+      "type": "range",
+      "id": "panel_link_font_size",
+      "label": "Panel Link Font Size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 17
+    }
+  ],
+  "presets": [{ "name": "Global Header" }]
+}
+{% endschema %}

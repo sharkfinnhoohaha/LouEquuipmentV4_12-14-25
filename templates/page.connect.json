@@ -1,0 +1,1 @@
+{"sections":{"connect_nav":{"type":"connect-navbar","settings":{}},"connect_about":{"type":"connect-about","settings":{}},"connect_mail":{"type":"connect-mailinglist","settings":{}},"connect_cta":{"type":"connect-contact","settings":{}},"connect_faq":{"type":"connect-faq","settings":{}}},"order":["connect_nav","connect_about","connect_mail","connect_cta","connect_faq"]}

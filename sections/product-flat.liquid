@@ -1,0 +1,186 @@
+{% comment %}
+LOU Equipment — Flat Product Detail Page
+Minimalist layout consistent with shopallRT2:
+- Flat white background
+- No borders, shadows, or boxed elements
+- Two-column layout on desktop, stacked on mobile
+- Center-aligned "Add to Cart" and details
+{% endcomment %}
+
+<section class="product-flat">
+  <div class="pdp-container">
+    <div class="pdp-images">
+      {% if product.images.size > 0 %}
+        {% for image in product.images %}
+          <img src="{{ image | image_url: width: 1400 }}" alt="{{ product.title }}" loading="lazy">
+        {% endfor %}
+      {% else %}
+        <div class="placeholder">No images available</div>
+      {% endif %}
+    </div>
+
+    <div class="pdp-info">
+      <h1 class="pdp-title">{{ product.title }}</h1>
+      
+      {% if product.vendor != blank %}
+        <p class="pdp-vendor">{{ product.vendor }}</p>
+      {% endif %}
+      
+      <p class="pdp-price">
+        {% if product.compare_at_price_max > product.price %}
+          <span class="sale">{{ product.price | money }}</span>
+          <span class="compare">{{ product.compare_at_price_max | money }}</span>
+        {% else %}
+          {{ product.price | money }}
+        {% endif %}
+      </p>
+
+      {% form 'product', product, class: 'pdp-form' %}
+        {% if product.has_only_default_variant == false %}
+          <div class="pdp-options">
+            {% for option in product.options_with_values %}
+              <label>{{ option.name }}</label>
+              <select name="options[{{ option.name }}]">
+                {% for value in option.values %}
+                  <option value="{{ value }}">{{ value }}</option>
+                {% endfor %}
+              </select>
+            {% endfor %}
+          </div>
+        {% endif %}
+        <button type="submit" class="pdp-cta">Add to Cart</button>
+      {% endform %}
+
+      {% if product.description != blank %}
+        <div class="pdp-description">
+          {{ product.description }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+.product-flat {
+  background: #fff;
+  padding: 80px 20px;
+  color: #000;
+}
+.pdp-container {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 60px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.pdp-images {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.pdp-images img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border: none;
+  border-radius: 0;
+}
+.pdp-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+}
+.pdp-title {
+  font-family: 'Helvetica Neue', sans-serif;
+  font-weight: 500;
+  font-size: clamp(26px, 3vw, 36px);
+  margin-bottom: 10px;
+  letter-spacing: -.01em;
+}
+.pdp-vendor {
+  font-size: 14px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .6;
+  margin-bottom: 16px;
+}
+.pdp-price {
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+.pdp-price .sale { color: #000; }
+.pdp-price .compare {
+  text-decoration: line-through;
+  color: #999;
+  margin-left: 8px;
+}
+.pdp-options {
+  margin-bottom: 20px;
+}
+.pdp-options label {
+  font-size: 14px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: .06em;
+}
+.pdp-options select {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  border: 1px solid #ccc;
+  background: transparent;
+}
+.pdp-cta {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 14px 22px;
+  font-family: 'Helvetica Neue', sans-serif;
+  font-size: 14px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .3s ease;
+}
+.pdp-cta:hover { opacity: 0.8; }
+.pdp-description {
+  margin-top: 40px;
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 600px;
+  opacity: .85;
+}
+.placeholder {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #f2f2f2;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: #666;
+}
+@media (max-width: 960px) {
+  .pdp-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .pdp-info {
+    text-align: left;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Product Flat",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Product Flat",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,238 @@
+<!-- sections/menu.liquid -->
+{%- assign section_id = 'shopify-section-' | append: section.id -%}
+
+<!-- DESKTOP: keep your existing hamburger + left slide-out -->
+<div class="menu-toggle desktop-only">
+  <span></span>
+  <span></span>
+  <span></span>
+</div>
+
+<nav class="side-menu desktop-only">
+  {% for block in section.blocks %}
+    <a href="{{ block.settings.link }}" class="{% if block.settings.highlight %}connect{% endif %}">
+      {{ block.settings.label }}
+    </a>
+  {% endfor %}
+</nav>
+
+<!-- MOBILE: bottom dock (2A) → expands up (2B) using same links -->
+<div class="mobile-dock mobile-only" aria-label="Main menu" role="button" tabindex="0">
+  <div class="dock-inner">
+    {% comment %} Row headline (HOME • SHOP • CONNECT look) {% endcomment %}
+    <div class="dock-head">
+      {% for block in section.blocks %}
+        <span class="dock-item {% if block.settings.highlight %}light{% endif %}">{{ block.settings.label }}</span>
+      {% endfor %}
+      {% if section.settings.show_cart %}
+        <span class="dock-cart">🛒</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<nav class="mobile-panel mobile-only" aria-hidden="true">
+  <ul class="mobile-links">
+    {% for block in section.blocks %}
+      <li><a href="{{ block.settings.link }}">{{ block.settings.label }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<style>
+  /* shared */
+  .{{ section_id }} a { text-decoration:none }
+
+  /* Desktop keeps your original look */
+  .desktop-only { display: none; }
+  .menu-toggle {
+    position: fixed; top: 24px; left: 24px; width: 30px; height: 24px; cursor: pointer; z-index: 100;
+  }
+  .menu-toggle span {
+    display:block; height:3px; width:100%; background:#1a265a; margin-bottom:5px; border-radius:2px; transition:all .4s;
+  }
+  .menu-toggle.active span:nth-child(1){ transform:translateY(8px) rotate(45deg) }
+  .menu-toggle.active span:nth-child(2){ opacity:0 }
+  .menu-toggle.active span:nth-child(3){ transform:translateY(-8px) rotate(-45deg) }
+
+  .side-menu{
+    position:fixed; top:0; left:0; height:100%; width:380px; background:#0c1442; color:#8ca6ff;
+    transform:translateX(-100%); transition:transform .6s cubic-bezier(.25,.8,.25,1);
+    z-index:250; display:flex; flex-direction:column; justify-content:flex-start; padding:80px 0 0 60px; overflow:hidden;
+  }
+  .side-menu.open{ transform:translateX(0) }
+  .side-menu a{
+    display:block; font-family:'Helvetica Neue',sans-serif; font-weight:500; font-size:2.2rem; line-height:1.3;
+    text-transform:uppercase; color:#5161a6; opacity:0; transform:translateX(40px); margin-bottom:16px;
+  }
+  .side-menu a.connect{ color:#92a8f8 }
+  @keyframes waveIn{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:translateX(0)}}
+  .side-menu.open a{ animation:waveIn .6s ease forwards }
+  .side-menu.open a:nth-child(1){ animation-delay:.1s }
+  .side-menu.open a:nth-child(2){ animation-delay:.2s }
+  .side-menu.open a:nth-child(3){ animation-delay:.3s }
+  .side-menu.open a:nth-child(4){ animation-delay:.4s }
+  .side-menu.open a:nth-child(5){ animation-delay:.5s }
+
+   /* Mobile 2A bottom dock */
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0c1442;
+    color: #6e86d6;
+    border-radius: 18px 18px 0 0;
+    padding: 14px 24px;
+    z-index: 260;
+    box-shadow: 0 -8px 32px rgba(0,0,0,.35);
+    display: flex;
+    justify-content: center;
+  }
+
+  .mobile-dock .dock-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .mobile-dock .dock-item {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    opacity: .9;
+  }
+
+  .mobile-dock .dock-item.light {
+    color: #a5c6ff;
+  }
+
+  .mobile-dock .dock-cart {
+    font-size: 1.4rem;
+    line-height: 1;
+    margin-left: 6px;
+  }
+
+  /* Mobile 2B panel */
+  .mobile-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: -100%;
+    background: #0c1442;
+    color: #8ca6ff;
+    z-index: 255;
+    text-align: center;
+    padding: 30px 20px 50px;
+    transition: bottom .45s ease;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.45);
+  }
+
+  .mobile-panel.open {
+    bottom: 0;
+  }
+
+  .mobile-panel .mobile-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px;
+    justify-items: center;
+  }
+
+  .mobile-panel .mobile-links a {
+    color: #ffffff;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  /* Responsive gates */
+  @media (min-width: 768px){
+    .desktop-only{ display:block }
+  }
+  @media (max-width: 767.98px){
+    .mobile-only{ display:block }
+  }
+</style>
+
+<script>
+  (function(){
+    const root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+
+    function initDesktop(){
+      const toggle = root.querySelector('.menu-toggle');
+      const panel  = root.querySelector('.side-menu');
+      if (!toggle || !panel) return;
+      // remove old listeners by cloning
+      const cloned = toggle.cloneNode(true);
+      toggle.parentNode.replaceChild(cloned, toggle);
+      cloned.addEventListener('click', ()=> {
+        cloned.classList.toggle('active');
+        panel.classList.toggle('open');
+      });
+    }
+
+    function initMobile(){
+      const dock  = root.querySelector('.mobile-dock');
+      const mpanel= root.querySelector('.mobile-panel');
+      if (!dock || !mpanel) return;
+
+      // close on link tap
+      mpanel.querySelectorAll('a').forEach(a=>{
+        a.addEventListener('click', ()=> { mpanel.classList.remove('open'); });
+      });
+
+      // toggle open/close
+      const openClose = ()=> { mpanel.classList.toggle('open'); };
+      dock.addEventListener('click', openClose);
+      dock.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openClose(); }});
+    }
+
+    function initAll(){
+      initDesktop();
+      initMobile();
+    }
+
+    document.addEventListener('DOMContentLoaded', initAll);
+    document.addEventListener('shopify:section:load', (e)=>{ if(e.target === root) initAll(); });
+    document.addEventListener('shopify:section:select', (e)=>{ if(e.target === root) initAll(); });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Global Menu",
+  "settings": [
+    { "type": "checkbox", "id": "show_cart", "label": "Show cart icon on mobile dock", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Menu Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Link text", "default": "Home" },
+        { "type": "url",  "id": "link",  "label": "Link URL",  "default": "/" },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight link", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Global Menu",
+      "blocks": [
+        { "type": "link", "settings": { "label": "Home", "link": "/" } },
+        { "type": "link", "settings": { "label": "Shop", "link": "/pages/shop" } },
+        { "type": "link", "settings": { "label": "Connect", "link": "/pages/connect", "highlight": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

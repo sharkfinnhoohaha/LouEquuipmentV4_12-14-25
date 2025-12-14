@@ -1,0 +1,90 @@
+{% comment %} Landing header per client mock with customizable menus {% endcomment %}
+<section class="le-landing-header">
+  <style>
+    .le-topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(0,0,0,.85);z-index:900;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(255,255,255,.08)}
+    .le-topbar .inner{position:relative;width:100%;max-width:1400px;padding:0 16px;display:flex;align-items:center;justify-content:center}
+    .le-brand{position:absolute;left:50%;transform:translateX(-50%);height:28px;display:flex;align-items:center}
+    .le-brand img{height:26px;width:auto}
+    .le-left,.le-right{position:absolute;display:flex;gap:22px;align-items:center}
+    .le-left{left:14px}
+    .le-right{right:14px}
+    .le-link{color:#e23b3b;text-transform:uppercase;letter-spacing:.08em;font-size:14px;cursor:pointer}
+    .panel{position:fixed;top:0;height:100vh;width:360px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);z-index:880;transform:translateY(-100%);transition:transform .32s ease}
+    .panel.open{transform:translateY(0)}
+    .panel-left{left:0}
+    .panel-right{right:0}
+    .panel .wrap{padding:18px 22px}
+    .panel .close{font-size:26px;cursor:pointer;margin-bottom:6px}
+    .panel h3{margin:8px 0 14px 0;font-size:20px;letter-spacing:.1em;text-transform:uppercase;color:#000}
+    .panel a{display:block;color:#000;text-transform:uppercase;letter-spacing:.08em;margin:8px 0}
+    .le-hero-headline{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:850}
+    .le-hero-headline h1{color:#e23b3b;font-size:clamp(18px,2.2vw,34px);letter-spacing:.14em;text-transform:uppercase;margin:0;text-align:center}
+    @media(max-width:768px){.le-topbar{height:50px;background:rgba(0,0,0,.9)}.le-brand img{height:22px}.panel{width:85vw}}
+  </style>
+  <div class="le-topbar">
+    <div class="inner">
+      <div class="le-left"><span class="le-link" data-open="shop">Shop</span></div>
+      {% if section.settings.logo != blank %}
+        <a class="le-brand" href="/"><img src="{{ section.settings.logo | image_url: width: 400 }}" alt="LouEQPT"></a>
+      {% endif %}
+      <div class="le-right">
+        <span class="le-link" data-open="connect">Connect</span>
+        <span class="le-link" data-open-cart>Cart</span>
+      </div>
+    </div>
+  </div>
+  {% if section.settings.headline != blank %}
+    <div class="le-hero-headline"><h1>{{ section.settings.headline }}</h1></div>
+  {% endif %}
+  <aside class="panel panel-left" id="panel-shop" aria-modal="true">
+    <div class="wrap">
+      <div class="close" data-close>×</div>
+      <h3>Shop</h3>
+      {% assign shop_menu_handle = section.settings.shop_menu | default: 'main-menu' %}
+      {% assign shop_menu = linklists[shop_menu_handle] %}
+      {% if shop_menu and shop_menu.links.size > 0 %}
+        {% for l1 in shop_menu.links %}
+          <a href="{{ l1.url }}">{{ l1.title }}</a>
+        {% endfor %}
+      {% else %}
+        <p>No menu assigned.</p>
+      {% endif %}
+    </div>
+  </aside>
+  <aside class="panel panel-right" id="panel-connect" aria-modal="true">
+    <div class="wrap">
+      <div class="close" data-close>×</div>
+      <h3>Connect</h3>
+      {% assign connect_menu_handle = section.settings.connect_menu | default: 'footer' %}
+      {% assign connect_menu = linklists[connect_menu_handle] %}
+      {% if connect_menu and connect_menu.links.size > 0 %}
+        {% for l1 in connect_menu.links %}
+          <a href="{{ l1.url }}">{{ l1.title }}</a>
+        {% endfor %}
+      {% else %}
+        <p>No menu assigned.</p>
+      {% endif %}
+    </div>
+  </aside>
+  <script>
+    document.addEventListener('click', e=>{
+      const t=e.target;
+      if(t.matches('[data-open="shop"]')){ document.getElementById('panel-shop')?.classList.add('open'); }
+      if(t.matches('[data-open="connect"]')){ document.getElementById('panel-connect')?.classList.add('open'); }
+      if(t.matches('[data-close]')){ t.closest('.panel')?.classList.remove('open'); }
+      if(t.matches('[data-open-cart]')){ document.querySelector('.le-cart-drawer')?.classList.add('open'); document.documentElement.classList.add('no-scroll'); }
+    });
+  </script>
+</section>
+{% schema %}
+{
+  "name": "Landing Header",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo (center)" },
+    { "type": "text", "id": "headline", "label": "Red headline over hero", "default": "FALL 2025 COLLECTION AVAILABLE NOW" },
+    { "type": "link_list", "id": "shop_menu", "label": "Shop menu (landing)", "default": "main-menu" },
+    { "type": "link_list", "id": "connect_menu", "label": "Connect menu (landing right)", "default": "footer" }
+  ],
+  "presets":[{ "name": "Landing Header" }]
+}
+{% endschema %}

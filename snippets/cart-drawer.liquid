@@ -1,0 +1,226 @@
+<div class="le-cart-drawer" aria-hidden="true">
+  <div class="le-cart-overlay" aria-hidden="true">
+    <div class="le-cart-panel">
+      <div class="le-cart-close" data-close-cart>&times;</div>
+      <div class="le-cart-header">Your Cart</div>
+
+      <div class="le-cart-body">
+        {% if cart.item_count == 0 %}
+          <p style="opacity:0.8;text-align:center;">Your cart is empty.</p>
+        {% else %}
+          {% for item in cart.items %}
+            <div class="le-cart-item">
+              <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.product.title }}" width="80" height="80" loading="lazy">
+              <div class="le-cart-item-title">
+                {{ item.product.title }}
+                <small>{{ item.variant.title }}</small>
+              </div>
+              <div class="le-cart-item-price">{{ item.quantity }} × {{ item.final_price | money }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if cart.item_count > 0 %}
+        <div class="le-cart-footer">
+          <label for="order-note">Add a note to your order</label>
+          <textarea id="order-note" name="note" form="cart"></textarea>
+
+          <div class="le-cart-subtotal">
+            Subtotal: {{ cart.total_price | money }}
+          </div>
+
+          <p style="font-size:0.8rem;opacity:0.6;text-align:right;margin-top:4px;">
+            Taxes and shipping calculated at checkout
+          </p>
+
+          <div class="le-cart-checkout">
+            <a href="{{ routes.checkout_url }}" class="checkout-main">Check Out</a>
+            <a href="{{ routes.cart_url }}" class="checkout-main" style="background:#5f3bff;">Shop Pay</a>
+            <a href="{{ routes.cart_url }}" class="checkout-main" style="background:#000;">G Pay</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Optional Open Cart Trigger -->
+
+
+<style>
+  .le-cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 880;
+    transition: opacity 0.3s ease;
+    opacity: 0;
+  }
+  .le-cart-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .le-cart-panel {
+    background: #fff;
+    color: #0a0a0a;
+    width: 420px;
+    max-width: 90%;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+    padding: 28px;
+    position: relative;
+    animation: fadeUp 0.35s ease forwards;
+  }
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .le-cart-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 22px;
+    color: #000;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+  .le-cart-close:hover { opacity: 1; }
+
+  .le-cart-header {
+    font-weight: 600;
+    font-size: 1rem;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    letter-spacing: 0.08em;
+  }
+
+  .le-cart-body {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    padding: 12px;
+    border-radius: 4px;
+  }
+
+  .le-cart-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .le-cart-item img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  .le-cart-item-title {
+    flex: 1;
+    font-size: 0.9rem;
+  }
+
+  .le-cart-item small {
+    display: block;
+    opacity: 0.6;
+    font-size: 0.8rem;
+  }
+
+  .le-cart-item-price {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .le-cart-footer {
+    margin-top: 18px;
+    border-top: 1px solid #eee;
+    padding-top: 16px;
+  }
+
+  .le-cart-footer label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+
+  .le-cart-footer textarea {
+    width: 100%;
+    height: 60px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    resize: none;
+    padding: 6px;
+    font-size: 0.85rem;
+  }
+
+  .le-cart-subtotal {
+    text-align: right;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .le-cart-checkout {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .le-cart-checkout a {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    border-radius: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: #0a0a0a;
+    color: #fff;
+    transition: background 0.25s ease;
+  }
+
+  .le-cart-checkout a:hover {
+    background: #e23b3b;
+  }
+
+  body.no-scroll {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const overlay = document.querySelector('.le-cart-overlay');
+    const openBtn = document.querySelector('[data-open-cart]');
+    const closeTriggers = document.querySelectorAll('[data-close-cart], .le-cart-overlay');
+
+    // Open cart
+    openBtn?.addEventListener('click', () => {
+      overlay?.classList.add('open');
+      document.body.classList.add('no-scroll');
+    });
+
+    // Close cart
+    closeTriggers.forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        if (e.target === overlay || trigger.hasAttribute('data-close-cart')) {
+          overlay?.classList.remove('open');
+          document.body.classList.remove('no-scroll');
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,243 @@
+{% comment %}
+Lou Equipment — Shop All RT2 Inline Collection (United Editions style)
+No header styles here. Keeps inline reveal + smooth scroll. Leaves header to its own section.
+{% endcomment %}
+
+{% liquid
+  assign per_page = section.settings.products_per_page | default: 24
+  assign collection = collections[section.settings.collection]
+%}
+
+<section class="le-rt2" data-section-id="{{ section.id }}">
+  <div class="wrap">
+    {% if section.settings.heading != blank %}
+      <h1 class="heading">{{ section.settings.heading }}</h1>
+    {% endif %}
+
+    {% if collection and collection.products_count > 0 %}
+      {% paginate collection.products by per_page %}
+        <div class="grid">
+          {% for product in collection.products %}
+            <article class="card" data-product-handle="{{ product.handle }}">
+              <a href="{{ product.url }}" class="thumb js-open" data-handle="{{ product.handle }}">
+                {% if product.featured_image %}
+                  {{ product.featured_image | image_url: width: 1200 | image_tag: alt: product.title, loading: 'lazy' }}
+                {% endif %}
+              </a>
+              <div class="hoverbar">
+                <span class="pname">{{ product.title }}</span>
+                <span class="pprice">{{ product.price_min | money }}</span>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        <div class="inline-host" data-host></div>
+      {% endpaginate %}
+    {% endif %}
+  </div>
+
+  <style>
+    .le-rt2 .wrap {
+      max-width: 1800px;
+      margin: 0 auto;
+      /* === PUSHED CONTENT DOWN === */
+      padding: 65px 3vw 60px; /* Added 65px top padding */
+      background: transparent;
+    }
+
+    .heading {
+      font-size: clamp(22px, 2.6vw, 36px);
+      margin-bottom: 40px;
+      color: #000;
+    }
+
+    /* Grid: 4 across desktop, 2 tablet, 1 mobile */
+    .grid {
+      display: grid;
+      gap: 28px;
+      grid-template-columns: repeat(4, 1fr);
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; gap: 30px; }
+      .le-rt2 .wrap {
+        padding-top: 50px; /* Mobile header padding */
+      }
+    }
+
+    .card { position: relative; overflow: hidden; }
+    .thumb { display: block; position: relative; aspect-ratio: 1/1; overflow: hidden; background: #fff; cursor: pointer; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .card:hover img { transform: scale(1.05); }
+
+    /* === TEXT BELOW IMAGE FIX === */
+    .hoverbar {
+      position: static; /* No longer an overlay */
+      padding: 6px 14px 7px;
+      background: rgba(0, 0, 0, 0.03);
+      border-top: 1px solid rgba(0, 0, 0, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #000;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .pname { font-size: 11px; text-transform: uppercase; }
+    .pprice { font-size: 10px; opacity: 0.8; }
+    
+    /* Removed the .card:hover .hoverbar rule */
+
+
+    /* Inline reveal (all code below is unchanged) */
+    .inline-panel {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 60px;
+      background: #fff;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1),
+                  transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+      margin: 60px 0;
+      z-index: 2;
+    }
+    .inline-panel.ready { opacity: 1; transform: translateY(0); }
+    .inline-panel.closing { opacity: 0; transform: translateY(-10px); }
+
+    .le-inline-media { position: relative; overflow: hidden; max-width: 52vw; margin-left: auto; }
+    .le-inline-media img { width: 100%; height: auto; transform: scale(1.02); transition: transform 1.2s cubic-bezier(0.23,1,0.32,1); }
+    .inline-panel.ready .le-inline-media img { transform: scale(1); }
+
+    .le-inline-body {
+      padding: 10px 20px; display: flex; flex-direction: column; justify-content: center;
+      gap: 16px; transform: translateY(12px); opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease; max-width: 540px;
+    }
+    .inline-panel.ready .le-inline-body { opacity: 1; transform: translateY(0); }
+
+    .le-inline-title { font-size: 18px; font-weight: 600; text-transform: uppercase; }
+    .le-inline-price { font-size: 16px; }
+    .le-inline-desc { font-size: 14px; line-height: 1.6; opacity: 0.85; }
+
+    @media (max-width: 1100px) {
+      .inline-panel { grid-template-columns: 1fr; gap: 32px; }
+      .le-inline-media { max-width: 86vw; margin: 0 auto; }
+      .le-inline-body { padding: 0 2vw; max-width: 90vw; }
+    }
+  </style>
+
+  <script>
+    (function(){
+      const root = document.currentScript.closest('[data-section-id]');
+      const grid = root.querySelector('.grid');
+      let openPanel;
+      let scrollAnimationId;
+
+      function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+      function smoothScrollTo(targetY, duration = 900) {
+        cancelAnimationFrame(scrollAnimationId);
+        const startY = window.scrollY;
+        const diff = targetY - startY;
+        const startTime = performance.now();
+        function step(time) {
+          const progress = Math.min((time - startTime) / duration, 1);
+          const eased = easeOutCubic(progress);
+          window.scrollTo(0, startY + diff * eased);
+          if (progress < 1) scrollAnimationId = requestAnimationFrame(step);
+        }
+        scrollAnimationId = requestAnimationFrame(step);
+      }
+
+      function closePanel(immediate = false){
+        if(!openPanel) return;
+        const panel = openPanel;
+        openPanel = null;
+        panel.classList.remove('ready');
+        if(!immediate){
+          panel.classList.add('closing');
+          panel.addEventListener('transitionend', () => panel.remove(), { once: true });
+        } else panel.remove();
+      }
+
+      async function openInline(handle, card){
+        closePanel(true);
+
+        const url = `/products/${handle}?section_id=product-inline-reveal-le`;
+        const res = await fetch(url);
+        if(!res.ok) return;
+
+        const html = await res.text();
+        const temp = document.createElement('div');
+        temp.innerHTML = html.trim();
+        const panel = temp.querySelector('.le-inline-panel, .inline-panel');
+        if(!panel) return;
+
+        panel.classList.add('inline-panel');
+        panel.style.gridColumn = '1 / -1';
+
+        const cards = Array.from(grid.querySelectorAll('.card'));
+        const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        const index = cards.indexOf(card);
+        const rowEnd = Math.ceil((index + 1) / cols) * cols;
+        const insertAfter = cards[Math.min(rowEnd - 1, cards.length - 1)];
+
+        insertAfter.insertAdjacentElement('afterend', panel);
+
+        requestAnimationFrame(() => {
+          panel.classList.add('ready');
+          const rect = panel.getBoundingClientRect();
+          const targetY = rect.top + window.scrollY - (window.innerHeight / 2) + rect.height / 2;
+          smoothScrollTo(targetY, 950);
+        });
+
+        panel.querySelectorAll('[data-close]').forEach(btn =>
+          btn.addEventListener('click', () => closePanel())
+        );
+
+        openPanel = panel;
+      }
+
+      /* Only handle clicks inside this section. Do NOT touch header menus here. */
+      root.addEventListener('click', e => {
+        const el = e.target.closest('.js-open');
+        if(!el) return;
+        e.preventDefault();
+        const card = el.closest('.card');
+        const handle = el.dataset.handle;
+        if(handle && card) openInline(handle, card);
+      });
+
+      /* Clicking outside the opened panel (but inside page content) closes it. */
+      document.addEventListener('click', e => {
+        if (!openPanel) return;
+        const inPanel = openPanel.contains(e.target);
+        const clickedOpener = e.target.closest('.js-open');
+        const inHeaderMenus = e.target.closest('.le-global-header, .le-connect-flyout, .le-cart-drawer, .panel');
+        if (!inPanel && !clickedOpener && !inHeaderMenus) closePanel();
+      });
+
+      document.addEventListener('keydown', e => {
+        if(e.key === 'Escape') closePanel();
+      });
+    })();
+  </script>
+
+  {% schema %}
+  {
+    "name": "ShopAllRT2Inline",
+    "settings": [
+      { "type": "collection", "id": "collection", "label": "Collection" },
+      { "type": "range", "id": "products_per_page", "label": "Per Page", "min": 8, "max": 48, "default": 24 }
+    ],
+    "presets": [{ "name": "ShopAllRT2Inline" }]
+  }
+  {% endschema %}
+</section>

@@ -1,0 +1,73 @@
+{% comment %} Lou Hero — full-bleed background only {% endcomment %}
+<section class="hero-section" style="position:relative;min-height:100vh;overflow:hidden;">
+  <div class="hero-bg" style="
+    position:absolute;inset:0;
+    {% if section.settings.hero_image != blank %}
+      background-image: url('{{ section.settings.hero_image | image_url: width: 2880 }}');
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    {% else %}
+      background:#f8f8f8;
+    {% endif %}
+  "></div>
+
+  {% if section.settings.overlay_opacity > 0 %}
+    <div class="hero-overlay" style="position:absolute;inset:0;background:rgba(0,0,0,{{ section.settings.overlay_opacity | default: 0.2 }});"></div>
+  {% endif %}
+
+  <div class="hero-inner" style="
+    /* === FIX: Centering logic changed === */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    /* === End Fix === */
+    z-index:2;
+    text-align:center;padding:16px;
+    color: {{ section.settings.text_color | default: '#ffffff' }};
+  ">
+    {% if section.settings.hero_heading != blank %}
+      <h1 style="
+        /* === FONT FIX: Matched to menu === */
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        font-size: 17px; /* Matches menu, or change as needed */
+        color: {{ section.settings.text_color | default: '#ffffff' }};
+        margin:0 0 10px;
+      ">
+        {{ section.settings.hero_heading }}
+      </h1>
+    {% endif %}
+    {% if section.settings.hero_subtitle != blank %}
+      <p style="
+        /* === FONT FIX: Matched to menu === */
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        font-size: 14px; /* Slightly smaller */
+        color: {{ section.settings.text_color | default: '#ffffff' }};
+        margin:6px 0 0;
+        opacity:.9;
+      ">
+        {{ section.settings.hero_subtitle }}
+      </p>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Lou Hero",
+  "settings": [
+    { "type": "image_picker", "id": "hero_image", "label": "Background image" },
+    { "type": "text", "id": "hero_heading", "label": "Heading" },
+    { "type": "text", "id": "hero_subtitle", "label": "Subtitle" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 0.6, "step": 0.1, "default": 0.2 },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "Lou Hero" }]
+}
+{% endschema %}
